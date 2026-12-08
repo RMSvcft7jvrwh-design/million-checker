@@ -4,7 +4,7 @@
 .quick{padding:12px}.quick h2{margin:0 0 6px}.quickline{display:grid;grid-template-columns:112px 1fr;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--border);font-size:13px}.quickline:first-child{border-top:0}.quickline b{font-size:12px}.quickline .ok{font-weight:700}.quickline small{display:block;overflow-wrap:anywhere}.parts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}.part{background:#141422;border:1px solid var(--border);border-radius:10px;padding:6px;min-width:0}.part strong{font-size:12px;display:block;text-align:center}.part button{width:100%;min-height:40px;font-size:19px;font-weight:700}.part button[data-zone=h]{color:var(--gold)}.part button[data-zone=w]{color:var(--muted)}.part button[aria-pressed=true]{border-color:var(--pink);color:#fff}.part .pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}.part .pair small{text-align:center;font-size:10px}.part button:focus-visible{outline-offset:0}.parthead{display:flex;justify-content:space-between;align-items:center;gap:4px}.parthead button{min-height:34px;padding:3px 8px;font-size:11px}.quicksummary{color:var(--gold);font-size:13px;font-weight:700}.detailsNote{font-size:12px;color:var(--muted)}.route .description.ok{color:var(--green)}
 
 header{margin:0 0 10px}header h1{font-size:25px;margin:2px 0}header .muted{margin:0}.inventory{border-color:#a95b7f;padding:12px;margin-top:8px}.inventory h2{font-size:23px;letter-spacing:.03em;margin:0}.inventoryHint{font-size:12px;color:var(--muted);margin:4px 0 8px}.inventory .parts{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.inventory .part{padding:7px 8px;min-height:82px}.inventory .part.owned{background:#332536;border-color:#e583a8}.inventory .part strong{font-size:15px;text-align:left}.inventory .part .target{font-size:10px;color:var(--muted);font-weight:400}.inventory .part .possession{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:3px}.inventory .part .tick{color:var(--green);font-size:12px;white-space:nowrap}.inventory .part .tick.empty{color:var(--muted)}.inventory .adjust{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:3px}.inventory .adjust button{font-size:22px;min-height:40px;padding:0}.inventory .adjust output{color:var(--gold);font-size:25px;font-weight:800;text-align:center;line-height:1;font-variant-numeric:tabular-nums}.inventory #waitDetails{border-top:1px solid var(--border);padding-top:8px;font-size:13px}.inventory .waitparts .part{min-height:72px}.inventory .waitparts .part strong{font-size:13px}.inventory .waitparts .adjust output{font-size:21px}.inventory .extraHand{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px}.inventory .extraHand .adjust{width:130px}.quick{margin:10px 0 4px}.quick h2{font-size:18px}@media(min-width:500px){.inventory .parts{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style></head><body><main><header><div class="kicker">MILLION LIVE! / FINISHER TOOL</div><h1>ミリオンチェッカー</h1><p class="muted">赤覚醒 × 未来3面　発砲・反省支援　v2.1</p></header><section class="panel inventory"><div class="parthead"><h2>持ち物チェック</h2><button id="clearParts" type="button">内訳クリア</button></div><p class="inventoryHint">手札にあるカードをチェック。枚数は −／＋ で変更。</p><div class="parts" id="parts"></div><p id="handOther" class="muted"></p><details id="waitDetails"><summary>控え室・補助カードを入力</summary><p class="muted">亜利沙や真で回収できるカード。その他音楽は主要キャラ・0コスト音楽を除く枚数。</p><div class="parts waitparts" id="waitExtra"></div></details></section><section class="panel"><div class="row" style="margin-top:0"><h2 style="margin:0">現在のリソース</h2><button class="reset" id="reset">リセット</button></div><div class="controls"><div class="counter"><div class="label">ストック</div><div class="stepper"><button data-key="stock" data-delta="-1" aria-label="ストックを減らす">−</button><output id="stock"></output><button data-key="stock" data-delta="1" aria-label="ストックを増やす">＋</button></div></div><div class="counter"><div class="label">手札</div><div class="stepper"><button data-key="hand" data-delta="-1" aria-label="手札を減らす">−</button><output id="hand"></output><button data-key="hand" data-delta="1" aria-label="手札を増やす">＋</button></div></div></div><p class="muted">ドロー・クロック後のメイン開始時。</p><section class="panel quick" aria-live="polite"><h2>今、何が撃てる？</h2><p id="quickSummary" class="quicksummary"></p><div id="quickLines"></div></section><div class="row"><label for="clock">自分のクロック</label><select id="clock"></select></div><div class="row"><label for="arisa">舞台から使う亜利沙</label><select id="arisa"><option value="0">0面</option><option value="1">1面（＋2手札）</option><option value="2">2面（＋4手札）</option></select></div><div class="row"><label for="support">亜利沙使用後に残せる<br>《音楽》のキャラ</label><select id="support"><option value="0">0枚</option><option value="1">1枚以上</option></select></div><p class="muted">後列に移動でき、スタンド状態のキャラ。亜利沙は含めません。</p><div class="row"><label for="red">赤発生（必要時すべて）</label><select id="red"><option value="1">あり</option><option value="0">なし</option></select></div><div class="row"><label for="blue">青発生（ロコ2枚目）</label><select id="blue"><option value="1">あり</option><option value="0">なし</option></select></div><h2 style="margin-top:16px">ロコの選択</h2><div class="seg" id="mode" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px"><button data-mode="both">全ルート</button><button data-mode="no">ロコなし</button><button data-mode="yes">魔石</button><button data-mode="burn">バーン</button><button data-mode="mb">魔石→バーン</button><button data-mode="bm">バーン→魔石</button><button data-mode="bb">2枚バーン</button></div></section><section class="panel" aria-live="polite"><div class="label">判定結果</div><div class="status" id="status"></div><div class="stats"><div><small>回収後手札</small><b id="effective"></b></div><div><small>自傷後クロック</small><b id="after"></b></div></div><div id="damageBar" class="bar" aria-label="基本打点列"> <span>2</span><span>2</span><span>2</span><span>1</span><span>3</span><span>1</span><span>3</span><span>1</span><span>3</span></div><p class="muted" id="damageText">基本9回判定・基礎18点。ロコのバーンは各0～4点。</p><p id="warning" class="warn"></p></section><section class="panel"><h2>発砲ルート</h2><div id="routes"></div></section><section class="panel"><details><summary><strong>始動ライン早見表</strong></summary><p class="muted">各ルートの最低ストック・メイン開始時必要手札。亜利沙・舞台条件は入力に連動。</p><div id="matrix"></div></details></section><section class="panel"><details><summary><strong>判定の前提・参考資料</strong></summary><ul><li>入力された手札・控え室・舞台・色の情報で固定ルートを判定します。山札やストックの中身は追跡しないため、成立候補であり実際のカード処理を保証しません。</li><li>先にスパドリを使う場合はその時点で赤発生が必要です。亜利沙は舞台に存在し、控え室から《音楽》を2枚ずつ回収できる前提です。控え室のキャラ不足は入力から確認します。色変化、山札切れ・リフレッシュ、自傷以外のダメージは自動計算しません。</li><li>ロコ1枚目は未来から踏み倒し。2枚目は青発生と2ストックが必要。真併用時は赤2ストックで通常登場し、ロコの効果解決後に後列を上書き・犠牲にします。ロコ2枚の効果順も区別します。</li><li>スパドリは山札から2枚ストックに置く前提。未来登場後の使用はパワーマイナス能力を0で消費します。</li><li>真の4面条件を満たすため、魔石なしで残存キャラが0なら追加の0コスト《音楽》を手札1枚として要求します。スパドリのレスト対象も兼ねます。</li><li>固定ルートのみ。CXサーチ、集中、追加の当日亜利沙、やよい等を使う特殊ルートは未対応。</li></ul><p><a href="https://note.com/co_pitz/n/n5a6ef8e33a37" target="_blank" rel="noopener">しおぴぃ「最終1位 フォーカス扉ミリオン」</a>（4ストック始動の原典）</p><p><a href="https://littleakiba.com/tcg/weiss-schwarz/card.php?card_id=106797" target="_blank" rel="noopener">未来</a> ・ <a href="https://www.torecolo.jp/shop/g/gIAS-SE55-40SPSP/" target="_blank" rel="noopener">真</a> ・ <a href="https://www.torecolo.jp/shop/g/gIMS-S93-076C/" target="_blank" rel="noopener">亜利沙</a> ・ <a href="https://www.torecolo.jp/shop/g/gIMS-SE55-61SPSP/" target="_blank" rel="noopener">ロコ</a> ・ <a href="https://www.ws-cardlist.com/?p=15713" target="_blank" rel="noopener">イベント</a></p></details></section><footer>非公式・個人用計算ツール。カードゲームの実際の処理を優先してください。</footer></main>
+</style></head><body><main><header><div class="kicker">MILLION LIVE! / FINISHER TOOL</div><h1>ミリオンチェッカー</h1><p class="muted">赤覚醒 × 未来3面　コンボソルバー　v3.0</p></header><section class="panel inventory"><div class="parthead"><h2>持ち物チェック</h2><button id="clearParts" type="button">内訳クリア</button></div><p class="inventoryHint">手札にあるカードをチェック。亜利沙も手札・控え室・舞台別に入力。</p><div class="parts" id="parts"></div><p id="handOther" class="muted"></p><details id="waitDetails"><summary>控え室・補助カードを入力</summary><p class="muted">亜利沙や真で回収できるカード。その他音楽は主要キャラ・0コスト音楽を除く枚数。</p><div class="parts waitparts" id="waitExtra"></div></details></section><section class="panel"><div class="row" style="margin-top:0"><h2 style="margin:0">現在のリソース</h2><button class="reset" id="reset">リセット</button></div><div class="controls"><div class="counter"><div class="label">ストック</div><div class="stepper"><button data-key="stock" data-delta="-1" aria-label="ストックを減らす">−</button><output id="stock"></output><button data-key="stock" data-delta="1" aria-label="ストックを増やす">＋</button></div></div><div class="counter"><div class="label">手札</div><div class="stepper"><button data-key="hand" data-delta="-1" aria-label="手札を減らす">−</button><output id="hand"></output><button data-key="hand" data-delta="1" aria-label="手札を増やす">＋</button></div></div></div><p class="muted">ドロー・クロック後のメイン開始時。</p><section class="panel quick" aria-live="polite"><h2>今、何が撃てる？</h2><p id="quickSummary" class="quicksummary"></p><div id="quickLines"></div></section><div class="row"><label for="clock">自分のクロック</label><select id="clock"></select></div><div class="row"><label for="arisa">舞台にいる亜利沙</label><select id="arisa"><option value="0">0面</option><option value="1">1面</option><option value="2">2面</option><option value="3">3面</option><option value="4">4面</option></select></div><div class="row"><label for="support">現在の舞台のその他《音楽》</label><select id="support"><option value="0">0枚</option><option value="1">1枚</option><option value="2">2枚</option><option value="3">3枚</option><option value="4">4枚</option><option value="5">5枚</option></select></div><p class="muted">スタンド状態の《音楽》。亜利沙と未来・真・ロコは含めません（既にいる場合は未対応）。</p><div class="row"><label for="red">赤発生（必要時すべて）</label><select id="red"><option value="1">あり</option><option value="0">なし</option></select></div><div class="row"><label for="blue">青発生（ロコ2枚目）</label><select id="blue"><option value="1">あり</option><option value="0">なし</option></select></div><div class="row"><label for="deck">自分の山札残り（0＝未入力）</label><select id="deck"></select></div><h2 style="margin-top:16px">ロコの選択</h2><div class="seg" id="mode" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px"><button data-mode="both">全ルート</button><button data-mode="no">ロコなし</button><button data-mode="yes">魔石</button><button data-mode="burn">バーン</button><button data-mode="mb">魔石→バーン</button><button data-mode="bm">バーン→魔石</button><button data-mode="bb">2枚バーン</button></div></section><section class="panel" aria-live="polite"><div class="label">判定結果</div><div class="status" id="status"></div><div class="stats"><div><small>探索状態数</small><b id="effective"></b></div><div><small>開始クロック</small><b id="after"></b></div></div><div id="damageBar" class="bar" aria-label="基本打点列"> <span>2</span><span>2</span><span>2</span><span>1</span><span>3</span><span>1</span><span>3</span><span>1</span><span>3</span></div><p class="muted" id="damageText">基本9回判定・基礎18点。ロコのバーンは各0～4点。</p><p id="warning" class="warn"></p></section><section class="panel"><h2>発砲ルート</h2><div id="routes"></div></section><section class="panel"><details><summary><strong>始動ライン早見表</strong></summary><p class="muted">旧42固定ルートの参考値（舞台亜利沙のみ・最大回収）。実際の判定は上の探索結果を優先。</p><div id="matrix"></div></details></section><section class="panel"><details><summary><strong>判定の前提・参考資料</strong></summary><ul><li>v3は手札・控え室・舞台・ストック・クロックの状態探索。亜利沙の通常登場・再回収・未来による踏み倒し、真のストブとイベント回収、スパドリのレストを処理します。</li><li>赤・青発生は必要な全時点で維持する前提。レベルアップ時は別カードをレベル置場に選び、今ターン自傷した亜利沙を控え室へ移す経路を探索します。既存クロックの中身は未入力なので加算しません。</li><li>未知の山札落下・初期ストックの支払いで出るカードは回収候補にしません。山札が不足する場合のリフレッシュ、CXサーチ、集中、他のカード能力、対戦相手の干渉は未対応。</li><li>ロコの効果は最大2回、赤覚醒1回、未来3面維持を目標とします。状態探索16,000件・深さ26まで。未発見は不可能の証明ではありません。各パターンの代表経路を表示します。</li></ul><p><a href="https://note.com/co_pitz/n/n5a6ef8e33a37" target="_blank" rel="noopener">しおぴぃ「最終1位 フォーカス扉ミリオン」</a>（4ストック始動の原典）</p><p><a href="https://littleakiba.com/tcg/weiss-schwarz/card.php?card_id=106797" target="_blank" rel="noopener">未来</a> ・ <a href="https://www.torecolo.jp/shop/g/gIAS-SE55-40SPSP/" target="_blank" rel="noopener">真</a> ・ <a href="https://www.torecolo.jp/shop/g/gIMS-S93-076C/" target="_blank" rel="noopener">亜利沙</a> ・ <a href="https://www.torecolo.jp/shop/g/gIMS-SE55-61SPSP/" target="_blank" rel="noopener">ロコ</a> ・ <a href="https://www.ws-cardlist.com/?p=15713" target="_blank" rel="noopener">イベント</a></p></details></section><footer>非公式・個人用計算ツール。カードゲームの実際の処理を優先してください。</footer></main>
 <script id="engine">
 const defs=[{"id":"base","name":"通常展開","m":false,"d":0,"kind":"none"},{"id":"drink","name":"スパドリ1回","m":false,"d":1,"kind":"none"},{"id":"awake","name":"真で赤覚醒回収","m":true,"d":0,"kind":"awake"},{"id":"stock","name":"真でイベントストブ","m":true,"d":0,"kind":"stock"},{"id":"get","name":"真でスパドリ回収","m":true,"d":0,"kind":"drink"},{"id":"drinkstock","name":"スパドリ＋真でイベントストブ","m":true,"d":1,"kind":"stock"},{"id":"double","name":"真＋スパドリ2回","m":true,"d":1,"kind":"drink"}];
 const modes=[{"id":"no","name":"ロコなし","effects":[]},{"id":"yes","name":"魔石","effects":["魔石"]},{"id":"burn","name":"ロコバーン","effects":["バーン"]},{"id":"mb","name":"魔石→バーン","effects":["魔石","バーン"]},{"id":"bm","name":"バーン→魔石","effects":["バーン","魔石"]},{"id":"bb","name":"ロコ2枚バーン","effects":["バーン","バーン"]}];
@@ -104,32 +104,148 @@ function detailed(state,r){
  if(clock>=28)missing.push({type:'invalid',n:1,label:'亜利沙使用で敗北'});
  return {ok:missing.length===0,missing,score:missing.reduce((n,x)=>n+x.n,0),plan,spare,totalRecovery,minHand:r.handCost-totalRecovery,invalid};
 }
+
+const K=["mirai","makoto","roco","arisa","zero","music","awake","drink","cx","event","other"];const C=[0,1,2,3,4,5];const N=["未来","真","ロコ","亜利沙","0コスト音楽","その他音楽","赤覚醒","スパドリ","扉","その他赤イベント","その他手札"];const MODE={"":"no","M":"yes","B":"burn","MB":"mb","BM":"bm","BB":"bb"};
+function solve(input,limit=16000){
+ const hv=K.map(k=>input.parts.h[k]||0),wv=K.map(k=>input.parts.w[k]||0);
+ const total=x=>x.reduce((a,b)=>a+b,0);
+ const errors=[];
+ if(total(hv)>input.hand)errors.push('手札内訳が総枚数を超えています');
+ if(input.arisa+input.support>5)errors.push('舞台が5面を超えています');
+ for(let i=0;i<11;i++)if(i!==4&&i!==5&&i!==9&&i!==10&&hv[i]+wv[i]+(i===3?input.arisa:0)>4)errors.push(N[i]+'が4枚を超えています');
+ if(errors.length)return {errors,found:{},near:{},visited:0,truncated:false};
+ hv[10]+=input.hand-total(hv);
+ const initial={h:hv,w:wv,b:[...Array(input.arisa).fill(6),...Array(input.support).fill(10)].sort((a,b)=>a-b),s:Array(input.stock).fill(-1),c:input.clock,ac:0,f:0,r:'',draw:0,parent:null,step:'開始',depth:0};
+ const clone=x=>({...x,h:x.h.slice(),w:x.w.slice(),b:x.b.slice(),s:x.s.slice(),parent:x,depth:x.depth+1});
+ const key=x=>[x.h.join(','),x.w.join(','),x.b.join(','),x.s.join(','),x.c,x.ac,x.f,x.r,x.draw].join('|');
+ const fmt=c=>Math.floor(c/7)+'-'+c%7;
+ const stand=x=>x.b.filter(v=>v===0).length;
+ const found={},near={},seen=new Set(),stack=[initial];let visited=0,cut=false;
+ function pay(x,n){for(let i=0;i<n;i++){const k=x.s.pop();if(k>=0)x.w[k]++;}}
+ function push(x,step,out){x.b.sort((a,b)=>a-b);x.step=step;out.push(x);}
+ function useDeck(x,n){if(input.deck>0&&x.draw+n>=input.deck)return false;x.draw+=n;return true;}
+ function path(x,finish=false){let arr=[];for(let q=x;q;q=q.parent)arr.push({step:q.step,stock:q.s.length,hand:total(q.h),clock:fmt(q.c),stage:q.b.map(v=>N[v>>1]+(v%2?'(レスト)':''))});arr.reverse();if(finish){arr.push({step:'赤覚醒使用（手札3枚捨て）',stock:x.s.length-7,hand:total(x.h)-4,clock:fmt(x.c)});arr.push({step:'扉を貼り未来3面アタック',stock:x.s.length-7,hand:total(x.h)-5,clock:fmt(x.c)});}return arr;}
+ function gap(x){const g=[];if(x.c<21)g.push([21-x.c,'レベル3まであと'+(21-x.c)]);if(!input.red)g.push([1,'赤発生']);if(stand(x)<3)g.push([3-stand(x),'立っている未来＋'+(3-stand(x))]);if(!x.h[6])g.push([1,'赤覚醒']);if(!x.h[8])g.push([1,'扉']);if(x.s.length<7)g.push([7-x.s.length,'ストック＋'+(7-x.s.length)]);let hg=Math.max(0,5-total(x.h)-(x.h[6]?0:1)-(x.h[8]?0:1));if(hg)g.push([hg,'余剰手札＋'+hg]);return g;}
+ function recover(x,out,desc){
+  const choices=[[]];
+  for(const i of C)if(x.w[i]){choices.push([i]);for(const j of C)if(j>=i&&x.w[j]>(i===j?1:0))choices.push([i,j]);}
+  for(const a of choices){const y=clone(x);y.parent=x.parent;y.depth=x.depth;for(const i of a){y.w[i]--;y.h[i]++;}push(y,desc+(a.length?'：'+a.map(i=>N[i]).join('・')+'回収':'：回収なし'),out);}
+ }
+ function makoto(x,out,desc){
+  const choices=[-1,...(x.b.length===5?C.filter(k=>x.w[k]):[])];
+  for(const k of choices){
+   const y=clone(x);y.parent=x.parent;y.depth=x.depth;if(k>=0){y.w[k]--;y.s.push(k);}
+   const prefix=desc+(k>=0?'／'+N[k]+'をストブ':'');
+   push(y,prefix,out);
+   for(const v of new Set(y.b)){
+    // One Makoto is the source; another copy, if present, can be sacrificed.
+    if((v>>1)===1&&y.b.filter(q=>(q>>1)===1).length===1)continue;
+    // Preserving standing Mirai is optimal unless an extra fourth copy exists.
+    if(v===0&&stand(y)<=3)continue;
+    for(const e of [6,7,9])if(y.w[e])for(const to of e===9?['stock']:['hand','stock']){
+     const z=clone(y);z.parent=x.parent;z.depth=x.depth;z.b.splice(z.b.indexOf(v),1);z.w[v>>1]++;z.w[e]--;if(to==='hand')z.h[e]++;else z.s.push(e);
+     push(z,prefix+'／'+N[v>>1]+'を控え室へ、'+N[e]+(to==='hand'?'回収':'ストック化'),out);
+    }
+   }
+  }
+ }
+ function place(x,k,free,out){
+  const level=k===3?2:k===4?0:3,cost=k===3?1:k===4?0:2;
+  if(!x.h[k]||Math.floor(x.c/7)<level||(!free&&(x.s.length<cost||(k===2?!input.blue:k!==4&&!input.red))))return;
+  if(k===0&&stand(x)>=3)return;
+  if(k===2&&x.r.length>=2)return;
+  // The input identifies zero-cost music but not its colour; no colour needed at level zero.
+  const victims=x.b.length<5?[-1,...new Set(x.b.filter(v=>v!==0))]:[...new Set(x.b.filter(v=>v!==0))];
+  for(const v of victims){
+   const y=clone(x);if(!free)pay(y,cost);y.h[k]--;y.f=0;
+   if(v>=0){y.b.splice(y.b.indexOf(v),1);y.w[v>>1]++;}
+   y.b.push(k*2);
+   const desc=N[k]+(free?'を未来で踏み倒し':'を登場'+(cost?'（'+cost+'ストック）':''))+(v>=0?'／'+N[v>>1]+'を上書き':'');
+   if(k===0){y.f=1;push(y,desc,out);}
+   else if(k===1)makoto(y,out,desc);
+   else if(k===2){for(const e of ['M','B']){const z=clone(y);z.parent=x;z.depth=x.depth+1;z.r+=e;if(!(z.r in MODE))continue;if(e==='B'&&!useDeck(z,4))continue;push(z,desc+(e==='M'?'／魔石':'／4落下バーン（0～4点）'),out);}}
+   else push(y,desc,out);
+  }
+ }
+ while(stack.length){
+  if(visited>=limit){cut=true;break;}
+  const x=stack.pop(),id=key(x);if(seen.has(id))continue;seen.add(id);visited++;
+  if(x.depth>26){cut=true;continue;}
+  const mode=MODE[x.r];
+  if(!x.f){
+   const g=gap(x),score=g.reduce((n,v)=>n+v[0],0);
+   if(!near[mode]||score<near[mode].score){near[mode]={score,gaps:g.map(v=>v[1]),state:x};}
+   if(!g.length&&!found[mode]){found[mode]={state:x,steps:path(x,true)};if(Object.keys(found).length===6)break;}
+  }
+  const out=[];
+  if(x.f){
+   const y=clone(x);y.f=0;push(y,'未来の踏み倒しを使わない',out);
+   for(const k of [4,3,1,2,0])place(x,k,true,out);
+  }else{
+   if(x.h[7]&&input.red&&x.c>=7){
+    for(const v of new Set(x.b.filter(v=>v%2===0&&v!==0))){const y=clone(x);if(!useDeck(y,2))continue;y.h[7]--;y.w[7]++;y.s.push(-1,-1);y.b[y.b.indexOf(v)]=v+1;push(y,'スパドリ：'+N[v>>1]+'をレスト、2ストブ',out);}
+   }
+   for(const v of new Set(x.b.filter(v=>(v>>1)===3))){
+    if(x.c>=27)continue;
+    const y=clone(x);y.b.splice(y.b.indexOf(v),1);y.c++;y.ac++;
+    let desc='亜利沙をクロックへ';
+    if(y.c===21){y.w[3]+=y.ac;y.ac=0;desc+='（レベルアップ・別のカードをレベル置場へ）';}
+    recover(y,out,desc);
+   }
+   for(const k of [4,3,1,2,0])place(x,k,false,out);
+  }
+  // Explore goal-directed states first, but retain other branches up to the explicit cap.
+  const priority=y=>stand(y)*10+y.s.length*2+Math.min(total(y.h),10)+(y.c>=21?15:0)+(y.h[6]?5:0)+(y.h[8]?5:0)+y.r.length*3-y.depth+(y.f?3:0);
+  out.sort((a,b)=>priority(a)-priority(b));for(const y of out)if(!seen.has(key(y)))stack.push(y);
+ }
+ const result={};for(const [m,v] of Object.entries(found))result[m]={steps:v.steps,stock:v.state.s.length-7,hand:total(v.state.h)-5};
+ const closest={};for(const [m,v] of Object.entries(near))closest[m]={score:v.score,gaps:v.gaps,steps:path(v.state)};
+ return {errors:[],found:result,near:closest,visited,truncated:cut};
+}
 </script><script>
-const $=id=>document.getElementById(id);const defaults={stock:6,hand:7,arisa:1,support:1,clock:20,red:1,blue:1,mode:'both'};const blankParts=()=>({h:{},w:{}});let state={...defaults,parts:blankParts()};try{const v=JSON.parse(localStorage.getItem('million-checker-v1')||'null');if(v){for(const z of ['h','w'])for(const k of [...cardKeys,'music','event']){const n=v.parts?.[z]?.[k];if(Number.isInteger(n)&&n>=0&&n<=50)state.parts[z][k]=n;}for(const k of Object.keys(defaults)){if(k==='mode'){if(['both',...modes.map(m=>m.id)].includes(v[k]))state[k]=v[k];}else if(Number.isInteger(v[k])&&v[k]>=0&&v[k]<=({stock:30,hand:30,arisa:2,support:1,clock:27,red:1,blue:1}[k])&&(k!=='clock'||v[k]>=14))state[k]=v[k];}}}catch(e){}const fmt=c=>`${Math.floor(c/7)}-${c%7}`;for(let c=14;c<=27;c++)$('clock').add(new Option(fmt(c),c));function render(){renderParts();for(const k of ['stock','hand'])$(k).value=state[k];for(const k of ['arisa','support','clock','red','blue'])$(k).value=state[k];document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode)));document.querySelectorAll('[data-key]').forEach(b=>b.disabled=state[b.dataset.key]+Number(b.dataset.delta)<0||state[b.dataset.key]+Number(b.dataset.delta)>30);$('effective').textContent=state.hand+2*state.arisa+'枚';$('after').textContent=state.clock+state.arisa>=28?'敗北':fmt(state.clock+state.arisa);let rs=routesFor(state).filter(r=>state.mode==='both'||r.mode===state.mode);rs.sort((a,b)=>Number(detailed(state,b).ok)-Number(detailed(state,a).ok)||b.damageCount-a.damageCount||Number(b.magic)-Number(a.magic)||a.minStock-b.minStock||a.minHand-b.minHand);renderQuick(routesFor(state));let count=rs.filter(r=>detailed(state,r).ok).length;$('status').textContent=count?`${count}ルートの入力条件クリア`:'発砲条件未達';$('status').className='status '+(count?'ok':'bad');let warnings=[];if(!state.red)warnings.push('赤発生が必要です。');if(!state.blue&&rs.some(r=>r.needsBlue))warnings.push('ロコ2枚ルートには青発生が必要です。');if(state.clock+state.arisa<21)warnings.push('レベル3に届いていません。');if(state.clock+state.arisa>=28)warnings.push('亜利沙の自傷でレベル4に到達します。');$('warning').textContent=warnings.join(' ');const chosen=modes.find(m=>m.id===state.mode);const bn=chosen?chosen.effects.filter(e=>e==='バーン').length:0;$('damageBar').innerHTML=[...Array(bn).fill('X'),2,2,2,1,3,1,3,1,3].map(n=>'<span>'+n+'</span>').join('');$('damageText').textContent=chosen?`最大${9+bn}回判定・${18+4*bn}点（ロコ各0～4点、全面フロント／ドラなし）。トップ盛り3回。`:'基本9回・18点／ロコ1バーンで最大10回・22点／2バーンで最大11回・26点（ドラなし）。';$('routes').innerHTML=rs.map(r=>{let result=detailed(state,r),ok=result.ok,gap=result.missing.map(x=>x.label).join(' / ');return `<details class="route"><summary><div><strong>${r.modeName}｜${r.name}</strong><div class="description ${ok?'ok':''}">${ok?'成立候補':gap||'条件未達'}${r.extra?'・0コスト補充込み':''}${r.needsBlue?'・青必要':''}・最大${r.damageCount}回</div></div><span class="numbers">S${r.minStock} / H${r.minHand}</span></summary><p class="muted">亜利沙の回収案：${recoveryText(result)}</p><p class="muted">必要パーツ・残条件の確認（手動）</p>${r.cards.map(c=>`<label class="check"><input type="checkbox">${c}</label>`).join('')}<p class="muted">従来の理論最低枚数での処理順・収支（亜利沙最大回収時）。現在の手札内訳での実収支とは異なる場合があります。</p><table><thead><tr><th>処理</th><th>ストック</th><th>手札</th></tr></thead><tbody><tr><td>開始</td><td>${r.minStock}</td><td>${r.minHand}</td></tr>${r.steps.map(s=>`<tr><td>${s.name}</td><td>${s.stock+r.minStock-r.stockCost}</td><td>${s.hand}</td></tr>`).join('')}</tbody></table>${r.events&&r.steps.some((s,i)=>s.name.includes('スパドリ')&&i>r.steps.findIndex(t=>t.name==='未来を通常登場'))?'<p class="warn">未来登場後のスパドリは、未来のパワーマイナスを0で消費します。</p>':''}</details>`}).join('');$('matrix').innerHTML='<table><thead><tr><th>ルート</th><th>S</th><th>H</th></tr></thead><tbody>'+rs.slice().sort((a,b)=>modes.findIndex(m=>m.id===a.mode)-modes.findIndex(m=>m.id===b.mode)||a.minStock-b.minStock||a.minHand-b.minHand).map(r=>`<tr><td>${r.modeName}｜${r.name}<br><small>最大${r.damageCount}回・${r.maxDamage}点${r.needsBlue?'／青':''}</small></td><td>${r.minStock}</td><td>${r.minHand}</td></tr>`).join('')+'</tbody></table>';try{localStorage.setItem('million-checker-v1',JSON.stringify(state))}catch(e){}}
 
-function recoveryText(r){return [...Object.entries(r.plan).map(([k,n])=>labels[k]+'×'+n),...(r.spare?['余剰《音楽》×'+r.spare]:[])].join('、')||'なし';}
+const $=id=>document.getElementById(id);
+const defaults={stock:6,hand:7,arisa:1,support:1,clock:20,red:1,blue:1,deck:0,mode:'both'};
+const blankParts=()=>({h:{},w:{}});let state={...defaults,parts:blankParts()};
+const invKeys=['mirai','makoto','roco','arisa','awake','drink','cx','zero','music','event'];
+const caps={mirai:4,makoto:4,roco:4,arisa:4,awake:4,drink:4,cx:4,zero:50,music:50,event:50};
+const names={...labels,arisa:'亜利沙'};
+try{const v=JSON.parse(localStorage.getItem('million-checker-v1')||'null');if(v){for(const k of Object.keys(defaults)){if(k==='mode'){if(['both',...modes.map(m=>m.id)].includes(v[k]))state[k]=v[k];}else if(Number.isInteger(v[k])&&v[k]>=0&&v[k]<=({stock:30,hand:30,arisa:4,support:5,clock:27,red:1,blue:1,deck:50}[k])&&(k!=='clock'||v[k]>=14))state[k]=v[k];}for(const z of ['h','w'])for(const k of invKeys){let n=v.parts?.[z]?.[k];if(Number.isInteger(n)&&n>=0&&n<=caps[k])state.parts[z][k]=n;}}}catch(e){}
+const fmt=c=>Math.floor(c/7)+'-'+c%7;for(let c=14;c<=27;c++)$('clock').add(new Option(fmt(c),c));for(let n=0;n<=50;n++)$('deck').add(new Option(n===0?'未入力':n+'枚',n));
 function renderParts(){
- const limits={mirai:4,makoto:1,roco:2,awake:4,drink:4,cx:4,zero:50,music:50,event:50};
- const targets={mirai:'3面',makoto:'補助',roco:'最大2枚',awake:'赤覚醒',drink:'補助',cx:'連動CX',zero:'舞台補充'};
- const part=(k,z)=>{
-  const n=state.parts[z][k]||0,limit=limits[k]||50,title=labels[k];
-  return '<div class="part '+(n?'owned':'')+(z==='h'&&k==='zero'?' extraHand':'')+'"><div class="possession"><strong>'+title+' '+(z==='h'&&targets[k]?'<span class="target">'+targets[k]+'</span>':'')+'</strong><span class="tick '+(n?'':'empty')+'">'+(n?'✓ あり':'なし')+'</span></div><div class="adjust"><button type="button" data-zone="'+z+'" data-card="'+k+'" data-change="-1" aria-label="'+title+'を1枚減らす" '+(!n?'disabled':'')+'>−</button><output aria-label="'+title+' '+n+'枚">'+n+'</output><button type="button" data-zone="'+z+'" data-card="'+k+'" data-change="1" aria-label="'+title+'を1枚増やす" '+(n>=limit?'disabled':'')+'>＋</button></div></div>';
- };
- $('parts').innerHTML=cardKeys.map(k=>part(k,'h')).join('');
- $('waitExtra').innerHTML=[...cardKeys.filter(k=>k!=='cx'),'music','event'].map(k=>part(k,'w')).join('');
- document.querySelectorAll('[data-zone]').forEach(b=>{b.onclick=()=>{const z=b.dataset.zone,k=b.dataset.card,n=state.parts[z][k]||0;state.parts[z][k]=Math.max(0,Math.min(limits[k]||50,n+Number(b.dataset.change)));render()};});
- const other=state.hand-sum(state.parts.h,cardKeys);
- $('handOther').textContent=other<0?'手札総枚数を下のリソース欄で増やしてください。':'手札の内訳 '+(state.hand-other)+'／'+state.hand+'枚　・その他 '+other+'枚';
+ const part=(k,z)=>{const n=state.parts[z][k]||0,title=names[k];return '<div class="part '+(n?'owned':'')+'"><div class="possession"><strong>'+title+'</strong><span class="tick '+(n?'':'empty')+'">'+(n?'✓ あり':'なし')+'</span></div><div class="adjust"><button type="button" data-zone="'+z+'" data-card="'+k+'" data-change="-1" '+(!n?'disabled':'')+' aria-label="'+title+'を減らす">−</button><output>'+n+'</output><button type="button" data-zone="'+z+'" data-card="'+k+'" data-change="1" '+(n>=caps[k]?'disabled':'')+' aria-label="'+title+'を増やす">＋</button></div></div>'};
+ $('parts').innerHTML=invKeys.map(k=>part(k,'h')).join('');$('waitExtra').innerHTML=invKeys.filter(k=>k!=='cx').map(k=>part(k,'w')).join('');
+ document.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>{const z=b.dataset.zone,k=b.dataset.card;state.parts[z][k]=Math.max(0,Math.min(caps[k],(state.parts[z][k]||0)+Number(b.dataset.change)));render();});
+ const n=invKeys.reduce((a,k)=>a+(state.parts.h[k]||0),0);$('handOther').textContent=n>state.hand?'手札総数を増やしてください':'手札内訳 '+n+'／'+state.hand+'枚・その他 '+(state.hand-n)+'枚';
 }
-function renderQuick(rs){
- const groups=modes.map(m=>{
- const ranked=rs.filter(r=>r.mode===m.id).map(r=>({r,v:detailed(state,r)})).sort((a,b)=>a.v.score-b.v.score||a.r.minStock-b.r.minStock||a.r.minHand-b.r.minHand);
- return {m,best:ranked[0]};
- });
- const ok=groups.filter(g=>g.best.v.ok).length;
- $('quickSummary').textContent=sum(state.parts.h,cardKeys)>state.hand?'手札入力を修正してください':ok?ok+'種類の発砲候補あり':'未成立：不足が少ないルートから確認';
- $('quickLines').innerHTML=groups.map(({m,best:{r,v}})=>'<div class="quickline"><b>'+m.name+'<br><small>最大'+r.damageCount+'回</small></b><div><span class="'+(v.ok?'ok':'bad')+'">'+(v.ok?'成立候補':'不足：'+v.missing.map(x=>x.label).join('／'))+'</span><small>'+r.name+'｜S'+r.minStock+' / H'+v.minHand+(v.totalRecovery?'｜回収 '+recoveryText(v):'')+'</small></div></div>').join('');
+const table=steps=>'<table><thead><tr><th>処理</th><th>S</th><th>H</th><th>Lv</th></tr></thead><tbody>'+steps.map(s=>'<tr><td>'+s.step+(s.stage?'<br><small>'+s.stage.join('・')+'</small>':'')+'</td><td>'+s.stock+'</td><td>'+s.hand+'</td><td>'+s.clock+'</td></tr>').join('')+'</tbody></table>';
+let pending;
+function render(){
+ renderParts();for(const k of ['stock','hand'])$(k).value=state[k];for(const k of ['arisa','support','clock','red','blue','deck'])$(k).value=state[k];
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode)));
+ document.querySelectorAll('[data-key]').forEach(b=>b.disabled=state[b.dataset.key]+Number(b.dataset.delta)<0||state[b.dataset.key]+Number(b.dataset.delta)>30);
+ $('quickSummary').textContent='探索中…';$('status').textContent='探索中…';$('quickLines').innerHTML='';$('routes').innerHTML='';$('after').textContent=fmt(state.clock);
+ try{localStorage.setItem('million-checker-v1',JSON.stringify(state))}catch(e){}
+ clearTimeout(pending);pending=setTimeout(run,30);
 }
+function run(){
+ const r=solve(state),selected=modes.filter(m=>state.mode==='both'||state.mode===m.id),count=Object.keys(r.found).length;
+ $('effective').textContent=r.visited.toLocaleString();
+ $('quickSummary').textContent=r.errors.length?r.errors.join('／'):count?count+'種類の発砲候補あり':r.truncated?'探索上限内で未発見':'入力条件では未発見';
+ $('status').textContent=$('quickSummary').textContent;$('status').className='status '+(count?'ok':'bad');
+ $('warning').textContent=[state.deck===0?'山札枚数未入力：リフレッシュなしを仮定。':'指定山札枚数でリフレッシュを起こす経路は除外。',r.truncated?'探索上限到達：未発見は不可能を意味しません。':'', '未知のストック・山札・クロックから新たなカードを推測しません。'].filter(Boolean).join(' ');
+ $('quickLines').innerHTML=modes.map(m=>{let f=r.found[m.id],n=r.near[m.id];return '<div class="quickline"><b>'+m.name+'<br><small>最大'+(9+m.effects.filter(e=>e==='バーン').length)+'回</small></b><div><span class="'+(f?'ok':'bad')+'">'+(f?'成立候補':n?'到達状態の不足：'+n.gaps.join('／'):'未到達')+'</span><small>'+(f?'残 S'+f.stock+'／H'+f.hand:'')+'</small></div></div>'}).join('');
+ $('routes').innerHTML=selected.map(m=>{const f=r.found[m.id],n=r.near[m.id];return '<details class="route" '+(f?'open':'')+'><summary><div><strong>'+m.name+'</strong><div class="description '+(f?'ok':'')+'">'+(f?'成立候補':n?n.gaps.join('／'):'未到達')+'</div></div></summary>'+(f?table(f.steps):n?'<p class="muted">最も不足が少ない到達状態（最小修正の保証なし）</p>'+table(n.steps):'')+'</details>'}).join('');
+ const chosen=modes.find(m=>m.id===state.mode),bn=chosen?chosen.effects.filter(e=>e==='バーン').length:0;
+ $('damageBar').innerHTML=[...Array(bn).fill('X'),2,2,2,1,3,1,3,1,3].map(n=>'<span>'+n+'</span>').join('');
+ $('damageText').textContent=chosen?'最大'+(9+bn)+'回・'+(18+4*bn)+'点（ロコは各0～4点）':'9～11回・最大18～26点（ドラなし、ロコは各0～4点）';
+ const legacy=routesFor({...state,arisa:Math.min(2,state.arisa),support:Math.min(1,state.support)}).filter(x=>state.mode==='both'||x.mode===state.mode);
+ $('matrix').innerHTML='<table><thead><tr><th>旧参考ルート</th><th>S</th><th>H</th></tr></thead><tbody>'+legacy.map(x=>'<tr><td>'+x.modeName+'｜'+x.name+'</td><td>'+x.minStock+'</td><td>'+x.minHand+'</td></tr>').join('')+'</tbody></table>';
+}
+document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{state[b.dataset.key]+=Number(b.dataset.delta);render()});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;render()});
+for(const k of ['arisa','support','clock','red','blue','deck'])$(k).onchange=e=>{state[k]=Number(e.target.value);render()};
+$('reset').onclick=()=>{state={...defaults,parts:blankParts()};render()};$('clearParts').onclick=()=>{state.parts=blankParts();render()};render();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
-document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{state[b.dataset.key]+=Number(b.dataset.delta);render()});document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;render()});for(const k of ['arisa','support','clock','red','blue'])$(k).onchange=e=>{state[k]=Number(e.target.value);render()};$('reset').onclick=()=>{state={...defaults,parts:blankParts()};render()};$('clearParts').onclick=()=>{state.parts=blankParts();render()};render();if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
