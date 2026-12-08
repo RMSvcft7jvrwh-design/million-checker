@@ -1,23 +1,25 @@
 const assert=require("node:assert/strict");
-const K=["mirai","makoto","roco","arisa","zero","music","awake","drink","cx","event","other"];const C=[0,1,2,3,4,5];const N=["未来","真","ロコ","亜利沙","0コスト音楽","その他音楽","赤覚醒","スパドリ","扉","その他赤イベント","その他手札"];const MODE={"":"no","M":"yes","B":"burn","MB":"mb","BM":"bm","BB":"bb"};
+const K=["mirai","makoto","roco","arisa","zero","music","awake","drink","cx","event","other"];const C=[0,1,2,3,4,5];const N=["未来","真","ロコ","亜利沙","0コスト音楽","その他音楽","赤覚醒","スパドリ","扉","CXサーチ","その他手札"];const MODE={"":"no","M":"yes","B":"burn","MB":"mb","BM":"bm","BB":"bb"};
 function solve(input,limit=16000){
  const hv=K.map(k=>input.parts.h[k]||0),wv=K.map(k=>input.parts.w[k]||0);
  const total=x=>x.reduce((a,b)=>a+b,0);
  const errors=[];
  if(total(hv)>input.hand)errors.push('手札内訳が総枚数を超えています');
  if(input.arisa+input.support>5)errors.push('舞台が5面を超えています');
- for(let i=0;i<11;i++)if(i!==4&&i!==5&&i!==9&&i!==10&&hv[i]+wv[i]+(i===3?input.arisa:0)>4)errors.push(N[i]+'が4枚を超えています');
+ for(let i=0;i<11;i++)if(i!==4&&i!==5&&i!==10&&hv[i]+wv[i]+(i===3?input.arisa:0)>4)errors.push(N[i]+'が4枚を超えています');
  if(errors.length)return {errors,found:{},near:{},visited:0,truncated:false};
  hv[10]+=input.hand-total(hv);
- const initial={h:hv,w:wv,b:[...Array(input.arisa).fill(6),...Array(input.support).fill(10)].sort((a,b)=>a-b),s:Array(input.stock).fill(-1),c:input.clock,ac:0,f:0,r:'',draw:0,parent:null,step:'開始',depth:0};
+ const knownCX=input.deckDoor||0;
+ if(!Number.isInteger(knownCX)||knownCX<0||knownCX>4||knownCX+hv[8]+wv[8]>4||(input.deck>0&&knownCX>input.deck))return {errors:['山札の扉枚数を確認してください'],found:{},near:{},visited:0,truncated:false};
+ const initial={h:hv,w:wv,b:[...Array(input.arisa).fill(6),...Array(input.support).fill(10)].sort((a,b)=>a-b),s:Array(input.stock).fill(-1),c:input.clock,ac:0,f:0,r:'',draw:0,doorLeft:knownCX,parent:null,step:'開始',depth:0};
  const clone=x=>({...x,h:x.h.slice(),w:x.w.slice(),b:x.b.slice(),s:x.s.slice(),parent:x,depth:x.depth+1});
- const key=x=>[x.h.join(','),x.w.join(','),x.b.join(','),x.s.join(','),x.c,x.ac,x.f,x.r,x.draw].join('|');
+ const key=x=>[x.h.join(','),x.w.join(','),x.b.join(','),x.s.join(','),x.c,x.ac,x.f,x.r,x.draw,x.doorLeft].join('|');
  const fmt=c=>Math.floor(c/7)+'-'+c%7;
  const stand=x=>x.b.filter(v=>v===0).length;
  const found={},near={},seen=new Set(),stack=[initial];let visited=0,cut=false;
  function pay(x,n){for(let i=0;i<n;i++){const k=x.s.pop();if(k>=0)x.w[k]++;}}
  function push(x,step,out){x.b.sort((a,b)=>a-b);x.step=step;out.push(x);}
- function useDeck(x,n){if(input.deck>0&&x.draw+n>=input.deck)return false;x.draw+=n;return true;}
+ function useDeck(x,n){if(input.deck>0&&x.draw+n>=input.deck)return false;x.draw+=n;x.doorLeft=Math.max(0,x.doorLeft-n);return true;}
  function path(x,finish=false){let arr=[];for(let q=x;q;q=q.parent)arr.push({step:q.step,stock:q.s.length,hand:total(q.h),clock:fmt(q.c),stage:q.b.map(v=>N[v>>1]+(v%2?'(レスト)':''))});arr.reverse();if(finish){arr.push({step:'赤覚醒使用（手札3枚捨て）',stock:x.s.length-7,hand:total(x.h)-4,clock:fmt(x.c)});arr.push({step:'扉を貼り未来3面アタック',stock:x.s.length-7,hand:total(x.h)-5,clock:fmt(x.c)});}return arr;}
  function gap(x){const g=[];if(x.c<21)g.push([21-x.c,'レベル3まであと'+(21-x.c)]);if(!input.red)g.push([1,'赤発生']);if(stand(x)<3)g.push([3-stand(x),'立っている未来＋'+(3-stand(x))]);if(!x.h[6])g.push([1,'赤覚醒']);if(!x.h[8])g.push([1,'扉']);if(x.s.length<7)g.push([7-x.s.length,'ストック＋'+(7-x.s.length)]);let hg=Math.max(0,5-total(x.h)-(x.h[6]?0:1)-(x.h[8]?0:1));if(hg)g.push([hg,'余剰手札＋'+hg]);return g;}
  function recover(x,out,desc){
@@ -36,7 +38,7 @@ function solve(input,limit=16000){
     if((v>>1)===1&&y.b.filter(q=>(q>>1)===1).length===1)continue;
     // Preserving standing Mirai is optimal unless an extra fourth copy exists.
     if(v===0&&stand(y)<=3)continue;
-    for(const e of [6,7,9])if(y.w[e])for(const to of e===9?['stock']:['hand','stock']){
+    for(const e of [6,7,9])if(y.w[e])for(const to of ['hand','stock']){
      const z=clone(y);z.parent=x.parent;z.depth=x.depth;z.b.splice(z.b.indexOf(v),1);z.w[v>>1]++;z.w[e]--;if(to==='hand')z.h[e]++;else z.s.push(e);
      push(z,prefix+'／'+N[v>>1]+'を控え室へ、'+N[e]+(to==='hand'?'回収':'ストック化'),out);
     }
@@ -76,6 +78,9 @@ function solve(input,limit=16000){
    const y=clone(x);y.f=0;push(y,'未来の踏み倒しを使わない',out);
    for(const k of [4,3,1,2,0])place(x,k,true,out);
   }else{
+   if(x.h[9]&&x.s.length>=1&&x.b.length>0&&x.c>=7&&x.doorLeft>0&&(input.deck===0||x.draw+1<input.deck||input.deck===undefined)){
+    const y=clone(x);pay(y,1);y.h[9]--;y.w[9]++;y.h[8]++;y.doorLeft--;y.draw++;push(y,'CXサーチ（1ストック・色無視）：扉を山札から回収',out);
+   }
    if(x.h[7]&&input.red&&x.c>=7){
     for(const v of new Set(x.b.filter(v=>v%2===0&&v!==0))){const y=clone(x);if(!useDeck(y,2))continue;y.h[7]--;y.w[7]++;y.s.push(-1,-1);y.b[y.b.indexOf(v)]=v+1;push(y,'スパドリ：'+N[v>>1]+'をレスト、2ストブ',out);}
    }
@@ -103,3 +108,14 @@ const inhand={"stock":10,"hand":7,"arisa":0,"support":1,"clock":20,"red":1,"blue
 const chain={"stock":10,"hand":6,"arisa":1,"support":1,"clock":19,"red":1,"blue":0,"deck":0,"parts":{"h":{"mirai":1,"awake":1,"cx":1},"w":{"arisa":1,"mirai":2,"music":1}}};
 const two={"stock":11,"hand":10,"arisa":0,"support":1,"clock":21,"red":1,"blue":1,"deck":0,"parts":{"h":{"mirai":3,"roco":2,"awake":1,"cx":1},"w":{}}};
 assert.ok(solve(base).found.no);assert.ok(solve(four).found.no);assert.ok(solve(inhand).found.no);assert.ok(solve(chain).found.no);assert.ok(solve(two).found.bb);assert.ok(solve(two).found.mb);assert.ok(solve(two).found.bm);assert.equal(Object.keys(solve({...base,red:0}).found).length,0);assert.ok(solve({...base,hand:2}).errors.length);assert.ok(!solve({...four,deck:2}).found.no);console.log("10 solver tests passed");
+
+const cxCase={...base,stock:10,hand:8,deck:20,deckDoor:1,parts:{h:{mirai:3,awake:1,event:1},w:{}}};
+assert.ok(solve(cxCase).found.no,'CX search from hand');
+assert.ok(solve(cxCase).found.no.steps.some(x=>x.step.includes('CXサーチ')));
+assert.ok(!solve({...cxCase,deckDoor:0}).found.no,'unknown door not credited');
+assert.ok(!solve({...cxCase,stock:9}).found.no,'search costs one');
+assert.ok(!solve({...cxCase,deck:1}).found.no,'refresh excluded');
+const cxMakoto={...base,stock:9,hand:9,deck:20,deckDoor:1,parts:{h:{mirai:3,awake:1,makoto:1},w:{event:1,music:1}}};
+assert.ok(solve(cxMakoto).found.no,'Makoto recovers search');
+assert.ok(solve(cxMakoto).found.no.steps.some(x=>x.step.includes('CXサーチ回収')));
+console.log('CX search tests passed');
